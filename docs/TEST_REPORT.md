@@ -22,3 +22,8 @@ Vor Freigabe: Berechtigung entziehen, Quellen überlappend/alias, Backup abtrenn
 - PASS unter Windows mit Gradle 8.9, Release samt Lint, Paket de.parip69.fotoguard, Versionscode 4, Zertifikat gegen den Projektfingerabdruck geprüft, APK-Kopie mit SHA-256 abgeglichen.
 - PASS für neun synthetische Inhaltsvergleiche und acht lokale Regelprüfungen mit simulierten Android-URIs und MIME-Typen. Geprüft wurden geschützte Vergleichskopie, vier Schutzarten, fehlende Sicherung, Scanfehler und Abwahl.
 - Offen bleiben S24 Ultra (kein ADB-Gerät), reale Ordnerfreigaben, große Bestände, Auswertung von Messenger-Exporten und Sicherheitsabnahme. Nächster Schritt ist der Prüflauf mit Testkopien auf dem Gerät.
+
+## Online-Update 0.1.1 auf 0.1.3
+- PASS im schreibgeschützten Android-15-Emulator. Die Einstellungen von 0.1.1 meldeten 0.1.3 verfügbar. Der Downloadbutton öffnete den Systembrowser.
+- PASS für den öffentlichen Abruf beider APKs und Prüfsummen, Zertifikat und identische lokale SHA-256. Die lokal gebaute, bytegleiche APK wurde per ADB über 0.1.1 installiert. Nach Kaltstart zeigte 0.1.3 „App ist aktuell“.
+- Offen bleiben der vollständige Installationsdialog aus dem Browser und der Gerätetest am S24 Ultra. Die Skriptoption -VerifyOnly wurde am öffentlichen Release ausgeführt. Der neue Veröffentlichungsteil kommt bei der nächsten Version zum Einsatz.

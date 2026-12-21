@@ -6,3 +6,6 @@ Kein Zugriff auf private Datenbanken anderer Apps, kein Root, keine Abkürzungen
 Vorerst Analyse-only. KEINE echte Löschung hinzufügen, bevor Gerhard den Prüflauf und Sicherheitsplan ausdrücklich freigegeben hat. Schutz gewinnt immer; unklare Herkunft/fehlendes Backup sperrt Löschung.
 Kein ungefragter Cloud-Upload, keine automatische KI-API-Kosten. Lokale KI als austauschbare Schnittstelle. Unfertige Funktionen als geplant kennzeichnen.
 Erste Aufgabe: lokale Windows-Umgebung prüfen, Projekt bauen, Compilerfehler korrigieren, auf S24 Ultra im Analysemodus testen. Keine Signatur neu erzeugen, falls schon eine existiert. Keine persönlichen Dateien in automatisierten Tests verwenden.
+
+## Online-Updates ab 0.1.3
+Gerhard hat für künftig beauftragte installierbare Test- und Release-APKs dieses Projekts die Veröffentlichung auf parip69/FotoGuard freigegeben. Bei ausdrücklich lokalem Auftrag lokal bleiben. Vor jeder neuen Ausgabe versionName und versionCode erhöhen, Quellstand prüfen, committen und main ohne Force synchronisieren. Anschließend scripts/Publish-Update.ps1 ausführen. Beide APK-Namen und SHA-256-Dateien im neuesten GitHub-Release bereitstellen, öffentlichen Download prüfen und direkten DupliManager-Link melden. Reine Codeänderungen lösen keinen Build aus.

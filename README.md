@@ -55,3 +55,6 @@ Die sichtbare Marke ist DupliManager. Die bestehende Paketkennung und Repository
 Unter „Suche starten“ die Standardorte Downloads, Fotos (DCIM) und Dokumente einmalig über Android freigeben. Pictures bei Bedarf ergänzen. Unterordner werden rekursiv erfasst. Wenn Android die Download-Wurzel sperrt, einzelne Dateien oder Unterordner freigeben. Die Liste der bestätigten Orte bestimmt den Umfang. Eine leere Typauswahl umfasst alle Typen.
 
 Im Ergebnis öffnet ⋮ den Dateischutz. Kategorien basieren auf Dateiendungen. Gleiche manuell zugewiesene Absendernamen bilden eine Schutzgruppe. Ein langer Druck öffnet Ordnerregeln. Eine Vormerkung erfordert eine geschützte Vergleichskopie und einen fehlerfreien Scan. Die Vorschau zeigt eine Momentaufnahme. Eine echte Bereinigung ist gesperrt.
+
+## Online-Update veröffentlichen
+Für eine neue Ausgabe auf synchronisiertem main mit erhöhter Version und erhöhtem versionCode die VS-Code-Aufgabe „DupliManager – Online-Update veröffentlichen“ ausführen. Sie baut lokal mit der vorhandenen Signatur und veröffentlicht beide APK-Namen und Prüfsummen im GitHub-Release. Der Name FotoGuard wird von älteren App-Versionen angefordert. Die öffentliche Kontrolle kann separat mit `scripts\Publish-Update.ps1 -VerifyOnly` wiederholt werden.
