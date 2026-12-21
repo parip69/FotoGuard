@@ -19,3 +19,7 @@
 ## 0.1.3
 - Suchumfang mit drei Standardorten, zusätzlichen Freigaben, Dateitypen und Pause zwischen Dateien. Ergebnisse erscheinen nach der Suche.
 - Schutz über das Dateimenü für Datei, Kategorie und manuell zugewiesene Absender. Ordnerregeln per Langdruck. Gruppen- und Sammelvormerkung sowie Löschvorschau im Analysemodus.
+
+## 0.1.4
+- Vollsuche über alle Freigaben. Erst im Ergebnis filtern und einzelne Dateien, Kategorien, Ordner, manuell zugewiesene Absender oder erkannte Messenger-Ordner von der Auswahl ausschließen. Alle Treffer bleiben zur Kontrolle sichtbar.
+- Automatische Suche beim Start und dauerhafte Auswahl der Suchorte und Unterordner in der Speicherübersicht.

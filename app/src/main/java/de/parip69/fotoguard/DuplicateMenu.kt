@@ -28,7 +28,17 @@ fun DuplicateMenu(file: FileItem, group: DuplicateGroup, protection: Protection,
                     Text(title + if (locked) " · Schutz entfernen" else " schützen")
                 }
             }
-            TextButton(onClick=folder) { Text("Ordnerregel bearbeiten") }
+            HorizontalDivider()
+            Text("Von der Auswahl ausschließen",style=MaterialTheme.typography.titleMedium)
+            Text("Alle Treffer bleiben sichtbar. Ausgeschlossene Kopien zählen nicht als Sicherung.")
+            file.messenger?.let { keys["Messenger|$it"] = "Ordner von $it" }
+            keys.forEach { (key,title) ->
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                    Checkbox(key in protection.exclusions, { change(protection.toggleExclusion(key)) })
+                    Text(title)
+                }
+            }
+            TextButton(onClick=folder) { Text("Ordner ausschließen oder schützen") }
             OutlinedTextField(name,{name=it},singleLine=true,label={Text("Absender manuell zuordnen")},modifier=Modifier.fillMaxWidth())
             TextButton(enabled=name.trim()!=sender && "Absender|$sender" !in protection.locks,onClick={
                 val mapping = if (name.isBlank()) protection.senders-file.identity else protection.senders+(file.identity to name.trim())
@@ -40,7 +50,8 @@ fun DuplicateMenu(file: FileItem, group: DuplicateGroup, protection: Protection,
                 Button(onClick={change(protection.select(setOf(file.identity),!checked))}) {
                     Text(if (checked) "Vormerkung entfernen" else "Zur Löschprüfung vormerken")
                 }
-            } else if (file !in analysis.reasons) Text("Gesperrt · Geschützte Vergleichskopie, Suchfehler und Messenger-Regeln prüfen.")
+            } else if (file in analysis.excluded) Text("Ausgeschlossen · ${analysis.excluded[file]}")
+            else if (file !in analysis.reasons) Text("Gesperrt · Geschützte Vergleichskopie, Suchfehler und Messenger-Regeln prüfen.")
             val ids = group.files.filter { it in analysis.allowed }.map { it.identity }.toSet()
             if (ids.isNotEmpty()) TextButton(onClick={change(protection.select(ids,true))}) { Text("Zulässige Kopien dieser Gruppe vormerken") }
             Text("Alle Fundorte",style=MaterialTheme.typography.titleMedium)
@@ -63,7 +74,7 @@ fun ReviewSheet(report: Report, analysis: Analysis, dismiss: ()->Unit) {
                 if (selected.isEmpty()) continue
                 HorizontalDivider(Modifier.padding(vertical=10.dp))
                 selected.forEach { Text("Vorgemerkt · ${it.category} · ${it.path}") }
-                group.files.filter { it in analysis.reasons }.forEach { Text("Geschützt · ${it.path}",color=MaterialTheme.colorScheme.secondary) }
+                group.files.filter { it in analysis.reasons && it !in analysis.excluded }.forEach { Text("Geschützt · ${it.path}",color=MaterialTheme.colorScheme.secondary) }
             }
             Button(onClick=dismiss) { Text("Auswahl überprüfen") }
         }

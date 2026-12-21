@@ -9,7 +9,7 @@ import java.io.IOException
 
 enum class Rule(val label: String) {
     PROTECT("Immer schützen"), DUPLICATES("Duplikate vorauswählen"),
-    REVIEW("Manuell prüfen"), EXCLUDE("Suche ausschließen")
+    REVIEW("Manuell prüfen"), EXCLUDE("Von der Auswahl ausschließen")
 }
 data class Source(val uri: String, val name: String, val rule: Rule = Rule.REVIEW, val slot: String = "", val single: Boolean = false)
 data class FileItem(val uri: Uri, val source: String, val path: String, val folder: String, val name: String, val size: Long, val modified: Long)
@@ -27,11 +27,11 @@ fun ruleFor(file: FileItem, sources: List<Source>, rules: Map<String, Rule>): Ru
     }
 }
 class Scanner(private val context: Context) {
-    suspend fun scan(sources: List<Source>, rules: Map<String, Rule>, types: Set<String>, checkpoint: suspend () -> Unit, progress: suspend (String) -> Unit): Report = withContext(Dispatchers.IO) {
+    suspend fun scan(sources: List<Source>, skipped: Set<String>, checkpoint: suspend () -> Unit, progress: suspend (String) -> Unit): Report = withContext(Dispatchers.IO) {
         val found = linkedMapOf<String, FileItem>()
         val errors = mutableListOf<String>()
         val seenDirs = mutableSetOf<String>()
-        for (src in sources.filter { it.rule != Rule.EXCLUDE }) {
+        for (src in sources) {
             currentCoroutineContext().ensureActive()
             checkpoint()
             val tree = Uri.parse(src.uri)
@@ -42,7 +42,6 @@ class Scanner(private val context: Context) {
                     continue
                 }
                 val item = FileItem(tree,src.uri,src.name,src.uri+"|"+src.name,src.name,doc.length(),doc.lastModified())
-                if (types.isNotEmpty() && item.category !in types) continue
                 if (found.putIfAbsent(item.identity,item) != null) errors.add("Mehrfach erfasst: ${src.name}")
                 continue
             }
@@ -55,8 +54,6 @@ class Scanner(private val context: Context) {
                 checkpoint()
                 val (id,path) = stack.removeLast()
                 val folderKey = src.uri + "|" + path
-                val matching = rules.filterKeys { folderKey == it || folderKey.startsWith("$it/") }.values
-                if (Rule.EXCLUDE in matching && Rule.PROTECT !in matching && src.rule != Rule.PROTECT) continue
                 if (!seenDirs.add("${tree.authority}:$id")) {
                     errors.add("$path: überlappende Freigaben")
                     continue
@@ -74,12 +71,11 @@ class Scanner(private val context: Context) {
                             val child = it.getString(0) ?: throw IOException("Dokument-ID fehlt")
                             val name = it.getString(1) ?: child
                             if (it.getString(2) == Docs.Document.MIME_TYPE_DIR) {
-                                stack.add(child to "$path/$name")
+                                if (directoryKey(tree,child) !in skipped) stack.add(child to "$path/$name")
                             } else {
                                 val uri = Docs.buildDocumentUriUsingTree(tree,child)
                                 val item = FileItem(uri,src.uri,"$path/$name",folderKey,name,it.getLong(3),it.getLong(4))
                                 if (it.isNull(3)) errors.add("$name: Größe unbekannt")
-                                if (types.isNotEmpty() && item.category !in types) continue
                                 if (found.putIfAbsent(item.identity,item) != null) errors.add("$name: mehrfach erfasst")
                             }
                         }
@@ -128,5 +124,3 @@ class Scanner(private val context: Context) {
         Report(found.size,found.values.sumOf { it.size },groups,errors)
     }
 }
-
-

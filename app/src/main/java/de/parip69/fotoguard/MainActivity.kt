@@ -86,19 +86,30 @@ fun FotoGuard(){
     val scope = rememberCoroutineScope()
     var slot by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var menu by remember { mutableStateOf<FileItem?>(null) }
-    var configure by remember { mutableStateOf(false) }
     var paused by remember { mutableStateOf(false) }
-    var omitted by remember { mutableStateOf(pref.getStringSet("omitted",emptySet()).orEmpty()) }
-    var types by remember { mutableStateOf(pref.getStringSet("types",emptySet()).orEmpty()) }
     var review by remember { mutableStateOf(false) }
     var protection by remember { mutableStateOf(Protection.read(pref)) }
     fun change(value: Protection) {
         protection = value
         value.saveTo(pref)
     }
+    var disabled by remember { mutableStateOf(pref.getStringSet("disabledLocations",emptySet()).orEmpty()) }
+    var skipped by remember { mutableStateOf(pref.getStringSet("skippedDirectories",emptySet()).orEmpty()) }
+    val active = sources.filterNot { it.uri in disabled }
+    fun setScope(off: Set<String>, ignored: Set<String>) {
+        disabled = off
+        skipped = ignored
+        pref.edit().putStringSet("disabledLocations",off).putStringSet("skippedDirectories",ignored).apply()
+        report = null
+        status = "Suchorte geändert"
+    }
     fun grant(uri: Uri, single: Boolean) {
-        if (sources.any { it.uri == uri.toString() }) return
         c.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (sources.any { it.uri == uri.toString() }) {
+            setScope(disabled-uri.toString(), skipped)
+            return
+        }
+        if (uri.toString() in disabled) setScope(disabled-uri.toString(), skipped)
         val doc = if (single) DocumentFile.fromSingleUri(c,uri) else DocumentFile.fromTreeUri(c,uri)
         val name = doc?.name ?: uri.lastPathSegment ?: "Ordner"
         val id = if (single) "" else android.provider.DocumentsContract.getTreeDocumentId(uri).substringAfter(':')
@@ -124,6 +135,37 @@ fun FotoGuard(){
             } catch(e:Exception){ status="Zugriff fehlgeschlagen: ${e.message}" }
         }
     }
+    var category by remember { mutableStateOf("") }
+    var senderFilter by remember { mutableStateOf("") }
+    fun startSearch(automatic: Boolean = false) {
+        if (running || active.isEmpty()) return
+        running=true
+        paused=false
+        report=null
+        status="Scanne…"
+        val ignored = skipped
+        job=scope.launch {
+            try {
+                report=Scanner(c).scan(active,ignored,{while(paused) delay(150)}) { status=it }
+                if (!automatic && screen != "Einstellungen") screen="Ergebnisse"
+                filter="Alle"
+                search=""
+                category=""
+                senderFilter=""
+                status="Suche abgeschlossen"
+                lastScan=System.currentTimeMillis()
+                pref.edit().putLong("lastScan",lastScan).apply()
+            } catch(e:CancellationException) {
+                status="Suche abgebrochen"
+                throw e
+            } catch(e:Exception) {
+                status="Fehler: ${e.message}"
+            } finally { running=false }
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (active.isNotEmpty()) startSearch(automatic=true)
+    }
     val r = report
     fun choose(label: String, directory: String) {
         slot = label
@@ -134,8 +176,6 @@ fun FotoGuard(){
     val selected = analysis.chosen
     val potential = remember(selected) { selected.sumOf { it.size } }
     val all = remember(r) { r?.groups.orEmpty().flatMap { it.files } }
-    var category by remember { mutableStateOf("") }
-    var senderFilter by remember { mutableStateOf("") }
     val visible = remember(all,filter,search,analysis,category,senderFilter,protection) {
         all.filter { f ->
             f.path.contains(search,true) && (category.isEmpty() || category==f.category) &&
@@ -143,7 +183,9 @@ fun FotoGuard(){
             when(filter) {
                 "Vorauswahl" -> f in selected
                 "Geschützt" -> f in analysis.reasons
-                "Offen" -> f !in selected && f !in analysis.reasons
+                "Ausgeschlossen" -> f in analysis.excluded
+                "Zulässig" -> f in analysis.allowed
+                "Offen" -> f !in analysis.excluded && f !in selected && f !in analysis.reasons
                 else -> true
             }
         }.toSet()
@@ -176,10 +218,25 @@ fun FotoGuard(){
                                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) { MasterGlyph("duplicate",scheme.onSurface); Column { Text(bytes(potential),fontWeight=FontWeight.Bold,fontSize=17.sp); Text("Vorauswahl",fontSize=13.sp) } }
                                     }
                                 }
+                                SearchLocations(sources,disabled,skipped,running,::choose,
+                                    add={slot="";open.launch(null)},
+                                    toggleRoot={ key ->
+                                        setScope(if(key in disabled) disabled-key else disabled+key,skipped)
+                                    },
+                                    toggleDirectory={ key ->
+                                        setScope(disabled,if(key in skipped) skipped-key else skipped+key)
+                                    },
+                                    manage={screen="Ordner"})
+                                if (r != null) {
+                                    TextButton(onClick={screen="Ergebnisse"}) {
+                                        Text("${bytes(r.bytes)} durchsucht · ${all.size} Treffer anzeigen")
+                                    }
+                                    if (r.errors.isNotEmpty()) Text("Suche unvollständig · Details in Ergebnisse",color=scheme.error)
+                                }
                             }
                         }
                         item {
-                            SearchButton(enabled=!running,onClick={configure=true})
+                            SearchButton(enabled=active.isNotEmpty() && !running,onClick={startSearch()})
                         }
                         item { Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){ Text(if(lastScan==0L) "Letzte Suche: noch keine" else "Letzte Suche: ${java.text.DateFormat.getDateInstance().format(java.util.Date(lastScan))}",fontSize=13.sp); if(status!="Bereit zur Analyse" && status!="Suche abgeschlossen") Text(status,fontSize=13.sp); if(running){LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={paused=!paused}){Text(if(paused) "Fortsetzen" else "Pause")};TextButton(onClick={job?.cancel()}){Text("Abbrechen")}} } }
                         item {
@@ -214,7 +271,7 @@ fun FotoGuard(){
                         item {
                             MasterPanel(Modifier.fillMaxWidth()) {
                                 Text("Standardorte · mit Unterordnern",fontWeight=FontWeight.Bold)
-                                Text("Nur bestätigte Freigaben werden durchsucht. Wähle im Systemdialog den passenden Ordner.")
+                                Text("Die Speicherübersicht legt fest, welche Freigaben durchsucht werden. Ausschlüsse gelten erst für die Auswahl.")
                                 defaultLocations.forEach { (label,dir) ->
                                     OutlinedButton(enabled=!running,onClick={choose(label,dir)},modifier=Modifier.fillMaxWidth()) {
                                         Text("$label · " + sources.filter { it.slot==label }.joinToString { it.name }.ifEmpty { "freigeben" })
@@ -227,8 +284,16 @@ fun FotoGuard(){
                                 if (status.startsWith("Zugriff")) Text(status,color=scheme.error)
                             }
                         }
+                        item { SearchButton(enabled=active.isNotEmpty() && !running,onClick={startSearch()}) }
                         items(sources){s ->
-                            Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(s.name,fontWeight=FontWeight.Bold);Text(s.uri,fontSize=12.sp)
+                            Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text(s.name,fontWeight=FontWeight.Bold)
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Checkbox(s.uri !in disabled,{ checked ->
+                                        setScope(if(checked) disabled-s.uri else disabled+s.uri,skipped)
+                                    },enabled=!running)
+                                    Text("Durchsuchen")
+                                }
+                                Text(s.uri,fontSize=12.sp)
                                 RulePicker(s.rule,enabled=!running){new->sources=sources.map{if(it.uri==s.uri)it.copy(rule=new)else it};save(c,sources,rules)}
                                 TextButton(enabled=!running,onClick={sources=sources.filterNot{it.uri==s.uri};rules=rules.filterKeys{!it.startsWith(s.uri+"|")};report=null;save(c,sources,rules)}){Text("Aus Liste entfernen")}
                             }}
@@ -238,7 +303,7 @@ fun FotoGuard(){
                     "Ergebnisse" -> {
                         item { Text("Nur bestätigte Treffer • Analysemodus",fontSize=13.sp) }
                         item { OutlinedTextField(search,{search=it},label={Text("Dateiname oder Pfad")},modifier=Modifier.fillMaxWidth(),singleLine=true) }
-                        item { Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("Alle","Vorauswahl","Geschützt","Offen").forEach{f->FilterChip(selected=filter==f,onClick={filter=f},label={Text(f,fontSize=11.sp)})}} }
+                        item { Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("Alle","Zulässig","Vorauswahl","Geschützt","Ausgeschlossen","Offen").forEach{f->FilterChip(selected=filter==f,onClick={filter=f},label={Text(f,fontSize=11.sp)})}} }
                         item {
                             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                 all.map { it.category }.distinct().forEach { label ->
@@ -259,7 +324,8 @@ fun FotoGuard(){
                             }
                         }
                         item { Text("${selected.size} vorausgewählte Dateien • ${bytes(potential)}") }
-                        if(r==null) item {Text("Noch kein Suchergebnis. Starte zuerst einen Scan.")}
+                        if(r==null) item { Text(if(running) status else "Noch kein Suchergebnis. Starte zuerst eine Suche.") }
+                        if(r!=null && all.isEmpty()) item { Text(if(r.errors.isEmpty()) "Keine exakten Duplikate gefunden." else "Keine bestätigten Treffer im erfassten Teil.") }
                         if(r!=null && r.errors.isNotEmpty()) item { Card{Column(Modifier.padding(12.dp)){Text("Scan unvollständig – Vorauswahl gesperrt",color=scheme.error);r.errors.take(10).forEach{Text(it,fontSize=12.sp)}}} }
                         items(r?.groups ?: emptyList()){ group ->
                             val subset=group.files.filter { it in visible }
@@ -268,7 +334,6 @@ fun FotoGuard(){
                                     Text("${group.files.size} bestätigte Dateien",fontWeight=FontWeight.Bold);Text("SHA-256: ${group.hash.take(16)}…",fontSize=11.sp)
                                     subset.forEach{f->
                                         HorizontalDivider()
-                                        val state=ruleFor(f,sources,rules)
                                         val reason=analysis.reasons[f]
                                         val badge=if(reason!=null) scheme.secondary else if(f in selected) scheme.tertiary else scheme.primary
                                         Row(Modifier.fillMaxWidth().combinedClickable(onClick={menu=f},onLongClick={ruleTarget=f}),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
@@ -277,8 +342,9 @@ fun FotoGuard(){
                                                 Text(f.path.substringBeforeLast("/"),fontWeight=FontWeight.Bold,fontSize=14.sp)
                                                 Text(f.name,fontSize=13.sp)
                                                 Text(bytes(f.size),fontSize=12.sp)
+                                                protection.sender(f).takeIf { it.isNotBlank() }?.let { Text("Von $it",fontSize=12.sp) }
                                                 Surface(color=badge.copy(alpha=0.22f),shape=RoundedCornerShape(14.dp)){
-                                                    Text(if(f in selected) "Vorauswahl" else if(reason!=null) "Geschützt · $reason" else if(state==Rule.EXCLUDE) "Ausgeschlossen" else "Manuell prüfen",color=scheme.onSurface,fontSize=12.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp))
+                                                    Text(if(f in selected) "Vorauswahl" else if(reason!=null) "Geschützt · $reason" else if(f in analysis.excluded) "Ausgeschlossen · ${analysis.excluded[f]}" else "Manuell prüfen",color=scheme.onSurface,fontSize=12.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp))
                                                 }
                                             }
                                             IconButton(onClick={menu=f}) { Text("⋮",fontSize=23.sp) }
@@ -297,68 +363,6 @@ fun FotoGuard(){
                     }
                 }
             }
-        }
-        if (configure) {
-            val active = sources.filter { it.uri !in omitted && it.rule!=Rule.EXCLUDE }
-            AlertDialog(onDismissRequest={configure=false},title={Text("Suchumfang")},text={
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Exakte Duplikate · inklusive Unterordner")
-                    defaultLocations.keys.forEach { label ->
-                        if (sources.none { it.slot==label }) TextButton(onClick={
-                            configure=false
-                            screen="Ordner"
-                            choose(label,defaultLocations.getValue(label))
-                        }) { Text("$label freigeben") }
-                    }
-                    sources.forEach { source ->
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Checkbox(source in active,enabled=source.rule!=Rule.EXCLUDE,onCheckedChange={ checked ->
-                                omitted=if(checked) omitted-source.uri else omitted+source.uri
-                            })
-                            Text(source.name + if(source.rule==Rule.EXCLUDE) " · ausgeschlossen" else "")
-                        }
-                    }
-                    TextButton(onClick={configure=false;screen="Ordner"}) { Text("Freigaben verwalten") }
-                    HorizontalDivider()
-                    Text(if(types.isEmpty()) "Alle Dateitypen" else "Ausgewählte Dateitypen")
-                    listOf("Fotos","Videos","Audio","Dokumente","Archive","Sonstige").forEach { type ->
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Checkbox(type in types,{ checked -> types=if(checked) types+type else types-type })
-                            Text(type)
-                        }
-                    }
-                    TextButton(onClick={types=emptySet()}) { Text("Alle Dateitypen") }
-                }
-            },confirmButton={
-                Button(enabled=active.isNotEmpty(),onClick={
-                    configure=false
-                    running=true
-                    paused=false
-                    report=null
-                    status="Scanne…"
-                    val snapshot=rules
-                    val chosenTypes=types
-                    pref.edit().putStringSet("omitted",omitted).putStringSet("types",types).apply()
-                    job=scope.launch {
-                        try {
-                            report=Scanner(c).scan(active,snapshot,chosenTypes,{while(paused) delay(150)}) { status=it }
-                            screen="Ergebnisse"
-                            filter="Alle"
-                            search=""
-                            category=""
-                            senderFilter=""
-                            status="Suche abgeschlossen"
-                            lastScan=System.currentTimeMillis()
-                            pref.edit().putLong("lastScan",lastScan).apply()
-                        } catch(e:CancellationException) {
-                            status="Suche abgebrochen"
-                            throw e
-                        } catch(e:Exception) {
-                            status="Fehler: ${e.message}"
-                        } finally { running=false }
-                    }
-                }) { Text("Starten") }
-            },dismissButton={TextButton(onClick={configure=false}) { Text("Abbrechen") }})
         }
         menu?.let { file ->
             r?.groups?.firstOrNull { file in it.files }?.let { group ->
@@ -392,7 +396,7 @@ fun FotoGuard(){
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Rule.entries.forEach { option ->
             val color = when(option){ Rule.PROTECT -> MaterialTheme.colorScheme.secondary; Rule.DUPLICATES -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.primary }
-            val description = when(option){ Rule.PROTECT -> "Immer behalten, auch bei Duplikaten"; Rule.DUPLICATES -> "Exakte Duplikate vorauswählen"; Rule.REVIEW -> "Dateien in diesem Ordner prüfen"; Rule.EXCLUDE -> "Ordner bei der Suche überspringen" }
+            val description = when(option){ Rule.PROTECT -> "Immer behalten, auch bei Duplikaten"; Rule.DUPLICATES -> "Exakte Duplikate vorauswählen"; Rule.REVIEW -> "Dateien in diesem Ordner prüfen"; Rule.EXCLUDE -> "Mit Unterordnern von der Auswahl ausschließen" }
             MasterPanel(Modifier.fillMaxWidth().clickable(enabled=enabled){onChange(option)},color){
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
                     MasterGlyph(when(option){Rule.PROTECT -> "protect"; Rule.DUPLICATES -> "duplicate"; else -> "search"},color)

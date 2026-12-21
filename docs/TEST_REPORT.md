@@ -27,3 +27,10 @@ Vor Freigabe: Berechtigung entziehen, Quellen überlappend/alias, Backup abtrenn
 - PASS im schreibgeschützten Android-15-Emulator. Die Einstellungen von 0.1.1 meldeten 0.1.3 verfügbar. Der Downloadbutton öffnete den Systembrowser.
 - PASS für den öffentlichen Abruf beider APKs und Prüfsummen, Zertifikat und identische lokale SHA-256. Die lokal gebaute, bytegleiche APK wurde per ADB über 0.1.1 installiert. Nach Kaltstart zeigte 0.1.3 „App ist aktuell“.
 - Offen bleiben der vollständige Installationsdialog aus dem Browser und der Gerätetest am S24 Ultra. Die Skriptoption -VerifyOnly wurde am öffentlichen Release ausgeführt. Der neue Veröffentlichungsteil kommt bei der nächsten Version zum Einsatz.
+
+## Vollsuche und nachträgliche Auswahl
+Die Vollsuche berücksichtigt alle freigegebenen Orte einschließlich früher ausgeschlossener Unterordner. Die Ausschlüsse betreffen die Vorschau. Offen sind Build und Gerätetest mit gemischten Dateitypen, gespeicherten alten Suchfiltern und neu zugeordneten Absendern.
+Offen für die Startsuche sind die erste Android-Freigabe, Neustart mit aktiven und abgewählten Suchorten, rekursive Unterordnerauswahl und der Wechsel zur Ergebnisliste. Stand im Quellcode, noch ohne neuen Build.
+
+## 0.1.4
+Windows-Release-Build erfolgreich. 9 synthetische Inhaltsvergleiche und 13 lokale Regelprüfungen mit simulierten Android-Klassen bestanden, darunter Ausschluss von Ordner, Kategorie, Datei, Absender und Sicherungskopie. Die Android-Freigaben und der automatische Start auf dem S24 Ultra sind offen.
