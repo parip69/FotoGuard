@@ -1,0 +1,9 @@
+PASS known SHA-256
+PASS same size, different bytes
+PASS identical content
+PASS different bytes
+PASS different length
+PASS empty file
+PASS multiple read buffers
+PASS last byte changed
+PASS different stream chunk sizes

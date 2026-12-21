@@ -1,0 +1,9 @@
+# Visueller Masterstandard
+Referenz: FotoGuard-Master.png (freigegebener Entwurf, Beispielwerte).
+Midnight #091526, Navy #10243C, Steel #1C3654, #315B8D, #5496C8, Sky #83C9F0, Ice #B5E4F9.
+Terracotta #7E4149 #A94E49 #C97871 #E3A094 #F4B8AC.
+Mint #80C9B6 #A7E6CE #C8F3DE #E4F9EF. Kein großflächiges Dunkelgrün; im Hellmodus dunkler lesbarer Text auf hellem Mint.
+Punktuelles Rot #FF5364, dezenter Glow; hell #F2F5FA.
+Systemmodus als Standard, manuell Hell/Dunkel; Kontrast überprüfen, Systemleisten und Schriftgrößen berücksichtigen.
+Start: Speicher-Ringdiagramm, Suche starten, vier Kacheln, Ordnerregeln; Navigation Start, Ergebnisse, Ordner, Einstellungen. Listen/Raster, Vorschaubilder, Pfad, Langdruck-Bottom-Sheet. Keine Deko oder Fantasiewerte im Produktivmodus.
+Starter-UI orientiert sich am Master, ist aber noch keine pixelgenaue Umsetzung. Feinschliff nach erfolgreichem Build.
