@@ -1,4 +1,4 @@
-# FotoGuard · parip69 · v0.1.0
+# DupliManager · parip69 · v0.1.1
 
 Native Android-Starterversion, Kotlin + Jetpack Compose, deutsch.
 **Analyse-only: keine Datei wird gelöscht, verschoben oder verändert.**

@@ -100,7 +100,7 @@ fun FotoGuard(){
     val selected = if(canPreview) r!!.groups.flatMap{candidates(it,sources,rules)} else emptyList()
     MaterialTheme(colorScheme=scheme){
         Scaffold(
-            topBar = { TopAppBar(title={ Row(verticalAlignment=Alignment.CenterVertically){ Text("◈",color=scheme.primary,fontSize=28.sp); Spacer(Modifier.width(10.dp)); Text("FotoGuard",fontWeight=FontWeight.Bold); Text("  •",color=red) } },actions={TextButton(onClick={screen="Einstellungen"}){Text("⚙")}}) },
+            topBar = { TopAppBar(title={ Row(verticalAlignment=Alignment.CenterVertically){ Text("◈",color=scheme.primary,fontSize=28.sp); Spacer(Modifier.width(10.dp)); Text("DupliManager",fontWeight=FontWeight.Bold); Text("  •",color=red) } },actions={TextButton(onClick={screen="Einstellungen"}){Text("⚙")}}) },
             bottomBar = { NavigationBar { listOf("Start" to "⌂","Ergebnisse" to "▤","Ordner" to "□","Einstellungen" to "⚙").forEach { (label,icon) -> NavigationBarItem(selected=screen==label,onClick={screen=label},icon={Text(icon,fontSize=23.sp)},label={Text(label,fontSize=11.sp)}) } } }
         ){ inner ->
             LazyColumn(Modifier.fillMaxSize().padding(inner).padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(vertical=12.dp)){

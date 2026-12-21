@@ -7,3 +7,6 @@ Punktuelles Rot #FF5364, dezenter Glow; hell #F2F5FA.
 Systemmodus als Standard, manuell Hell/Dunkel; Kontrast überprüfen, Systemleisten und Schriftgrößen berücksichtigen.
 Start: Speicher-Ringdiagramm, Suche starten, vier Kacheln, Ordnerregeln; Navigation Start, Ergebnisse, Ordner, Einstellungen. Listen/Raster, Vorschaubilder, Pfad, Langdruck-Bottom-Sheet. Keine Deko oder Fantasiewerte im Produktivmodus.
 Starter-UI orientiert sich am Master, ist aber noch keine pixelgenaue Umsetzung. Feinschliff nach erfolgreichem Build.
+
+## DupliManager – App-Identität
+Die sichtbare Marke heißt DupliManager. Adaptive Launcher-Icons verwenden die getrennten Ressourcen dupli_background, dupli_foreground und dupli_monochrome (ab Android 13). Das Dateisymbol mit D-Kontur, Mint-Haken und rotem Duplikatpunkt liegt in der zentralen Sicherheitszone. Für vorhandene Installationen bleiben Paketname, Signatur, Repository und bisheriger APK-Dateiname als Update-Kompatibilitätsbasis erhalten.
