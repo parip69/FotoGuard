@@ -7,3 +7,18 @@ Vor Freigabe: Berechtigung entziehen, Quellen überlappend/alias, Backup abtrenn
 ## Version 0.1.1 – DupliManager
 - PASS: Windows-Release-Build inklusive Lint erfolgreich, APK-Paketkennung, VersionCode 2, VersionName 0.1.1, Launcher-Name und unveränderte Zertifikat-SHA-256 geprüft.
 - Offen: Darstellung des adaptiven Icons und Update-Installation auf dem S24 Ultra. Die APK ist zur Geräteprüfung bereit.
+
+## Dashboard-Design (Arbeitsstand)
+- Umgesetzt: Compose-Layout gemäß freigegebener Vorlage, beide Farbschemata, echte Suchzeit, lokale Thumbnail-Vorschau ab Android 10, Regelkarten und Navigation.
+- Offen: Kompilierung und Sichtprüfung auf dem S24 Ultra, einschließlich heller/dunkler Darstellung und Skalierung. Kein neuer Release erstellt.
+
+## Version 0.1.2 – Phase 1 / Master-Prompt
+- PASS: Release-Build und Lint erfolgreich (34 s); APK-Paketkennung, VersionCode 3, VersionName 0.1.2, App-Name und unverändertes Zertifikat geprüft. APK SHA-256 erzeugt.
+- PASS: Java-Core, 9/9 synthetische Hash-/Bytevergleichstests, keine persönlichen Dateien.
+- Offen: Darstellung und Installation auf dem S24 Ultra, da ADB kein Gerät meldet. Warnungen: nullable Java-String in MainActivity sowie deprecated Compose-Pfadmethoden.
+- Nächste Phase: Suchumfang, Dateitypfilter, Suchfortschritt und Ergebniszusammenfassung gemäß Master-Prompt. Paket-/Repository-Migration ist wegen der bestehenden installierbaren Update-Kette separat abzustimmen.
+
+## DupliManager 0.1.3
+- PASS unter Windows mit Gradle 8.9, Release samt Lint, Paket de.parip69.fotoguard, Versionscode 4, Zertifikat gegen den Projektfingerabdruck geprüft, APK-Kopie mit SHA-256 abgeglichen.
+- PASS für neun synthetische Inhaltsvergleiche und acht lokale Regelprüfungen mit simulierten Android-URIs und MIME-Typen. Geprüft wurden geschützte Vergleichskopie, vier Schutzarten, fehlende Sicherung, Scanfehler und Abwahl.
+- Offen bleiben S24 Ultra (kein ADB-Gerät), reale Ordnerfreigaben, große Bestände, Auswertung von Messenger-Exporten und Sicherheitsabnahme. Nächster Schritt ist der Prüflauf mit Testkopien auf dem Gerät.

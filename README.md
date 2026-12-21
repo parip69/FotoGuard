@@ -1,4 +1,4 @@
-# DupliManager · parip69 · v0.1.1
+# DupliManager · parip69 · v0.1.3
 
 Native Android-Starterversion, Kotlin + Jetpack Compose, deutsch.
 **Analyse-only: keine Datei wird gelöscht, verschoben oder verändert.**
@@ -47,3 +47,11 @@ Gradle Wrapper-JAR nicht vorinstalliert; das Buildskript lädt die festgelegte o
 - Private Signatur lokal im bestehenden Signaturordner; geschützte GitHub-Secrets `FOTOGUARD_KEYSTORE_BASE64` und `FOTOGUARD_KEY_PASSWORD` für den manuellen Build desselben Quellcommits.
 - Releases verwenden Tags `vX.Y.Z` und APK-Dateien `FotoGuard-vX.Y.Z.apk` plus SHA256-Datei. Der Versionscode wird bei weiteren Releases erhöht.
 - Einstellungen bieten eine manuelle Versionsprüfung über GitHub und öffnen den APK-Download im Browser. Android übernimmt die Update-Installation und Signaturprüfung.
+
+Vollständiger Entwicklungsauftrag: [Master-Prompt](docs/MASTER-PROMPT.md).
+Die sichtbare Marke ist DupliManager. Die bestehende Paketkennung und Repository-Adresse bleiben für Updates der bisherigen APK erhalten. Ein Wechsel der Paketkennung installiert unter Android eine zweite App mit eigenen Daten und Berechtigungen.
+
+## Suche und Schutz in 0.1.3
+Unter „Suche starten“ die Standardorte Downloads, Fotos (DCIM) und Dokumente einmalig über Android freigeben. Pictures bei Bedarf ergänzen. Unterordner werden rekursiv erfasst. Wenn Android die Download-Wurzel sperrt, einzelne Dateien oder Unterordner freigeben. Die Liste der bestätigten Orte bestimmt den Umfang. Eine leere Typauswahl umfasst alle Typen.
+
+Im Ergebnis öffnet ⋮ den Dateischutz. Kategorien basieren auf Dateiendungen. Gleiche manuell zugewiesene Absendernamen bilden eine Schutzgruppe. Ein langer Druck öffnet Ordnerregeln. Eine Vormerkung erfordert eine geschützte Vergleichskopie und einen fehlerfreien Scan. Die Vorschau zeigt eine Momentaufnahme. Eine echte Bereinigung ist gesperrt.

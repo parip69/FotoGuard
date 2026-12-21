@@ -10,3 +10,6 @@ Starter-UI orientiert sich am Master, ist aber noch keine pixelgenaue Umsetzung.
 
 ## DupliManager – App-Identität
 Die sichtbare Marke heißt DupliManager. Adaptive Launcher-Icons verwenden die getrennten Ressourcen dupli_background, dupli_foreground und dupli_monochrome (ab Android 13). Das Dateisymbol mit D-Kontur, Mint-Haken und rotem Duplikatpunkt liegt in der zentralen Sicherheitszone. Für vorhandene Installationen bleiben Paketname, Signatur, Repository und bisheriger APK-Dateiname als Update-Kompatibilitätsbasis erhalten.
+
+## Verbindlicher Dashboard-Stil
+Die freigegebene Vorlage vom 21.12.2026 mit dunkler Navy-/Cyan-Ansicht und eisblauer Hellansicht ist maßgeblich. DupliManager verwendet dieselbe Anordnung: Speicherübersicht mit Ring, cyanfarbener Suchbutton, Datum der letzten Suche, vier Funktionskacheln, Ordnerregeln, untere Navigation und Duplikatlisten mit lokalen Vorschaubildern und farbigen Statusmarkierungen. Die Ordnerregel-Auswahl bleibt im Bottom Sheet. Nur reale Suchwerte und tatsächlich vorhandene Vorschaubilder anzeigen. Nicht implementierte Funktionen sind als geplant gekennzeichnet; Vorauswahl bezeichnet weiterhin nur Analyse.

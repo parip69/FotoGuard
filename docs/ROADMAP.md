@@ -1,4 +1,5 @@
-# Entwicklungsplan / Masterauftrag für Codex und Antigravity
+# DupliManager – Entwicklungsplan / Masterauftrag für Codex und Antigravity
+Vollständiger verbindlicher Zielzustand: [MASTER-PROMPT.md](MASTER-PROMPT.md), Abschnitte 1–29. Die dort festgelegte Entwicklungsreihenfolge ergänzt diesen technischen Plan.
 ## P0 – Build und sichere Grundversion
 - Build mit JDK 17, SDK 35, Gradle 8.9, Kotlin/Compose; echten Emulator-/S24-Ultra-Test ausführen.
 - SAF-Zugriff testen; automatische MediaStore-Suche ergänzen, tatsächliche Speicherort-Identität ermitteln.

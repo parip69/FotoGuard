@@ -10,3 +10,12 @@
 - Sichtbarer App-Name DupliManager.
 - Eigenständiges adaptives Launcher-Icon mit Vordergrund, Hintergrund und monochromer Variante.
 - VersionCode 2; kompatibel mit der ersten FotoGuard-Version.
+
+## 0.1.2
+- Dashboard nach freigegebener Mastervorlage mit Hell-/Dunkelmodus, lokalen Vorschaubildern und neuen Ordnerregel-Karten.
+- Vollständigen Master-Prompt und Entwicklungsreihenfolge dokumentiert.
+- Lokal signierte APK erstellt; Gerätetest offen.
+
+## 0.1.3
+- Suchumfang mit drei Standardorten, zusätzlichen Freigaben, Dateitypen und Pause zwischen Dateien. Ergebnisse erscheinen nach der Suche.
+- Schutz über das Dateimenü für Datei, Kategorie und manuell zugewiesene Absender. Ordnerregeln per Langdruck. Gruppen- und Sammelvormerkung sowie Löschvorschau im Analysemodus.
